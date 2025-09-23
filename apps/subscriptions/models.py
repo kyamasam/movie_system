@@ -12,9 +12,9 @@ class SubscriptionPackage(BaseModel):
         return self.name
 
 
-class Subscription(BaseModel):
-    subscription_package = models.ForeignKey(SubscriptionPackage, on_delete=models.CASCADE)
-    user = models.ForeignKey(User, on_delete=models.CASCADE)
+class UserSubscription(BaseModel):
+    subscription_package = models.ForeignKey(SubscriptionPackage, on_delete=models.CASCADE, related_name="package")
+    user = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True, related_name="subscriptions")
     start_date = models.DateTimeField()
     end_date = models.DateTimeField()
     is_active = models.BooleanField(default=True)
@@ -31,7 +31,7 @@ class Payment(BaseModel):
         ("pending", "Pending"),
     ]
 
-    subscription = models.ForeignKey(Subscription, on_delete=models.CASCADE)
+    subscription = models.ForeignKey(UserSubscription, on_delete=models.CASCADE)
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     confirmation_code = models.CharField(max_length=100)
     payment_status = models.CharField(max_length=20, choices=PAYMENT_STATUS)

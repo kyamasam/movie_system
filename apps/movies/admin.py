@@ -9,8 +9,8 @@ class ActorAdmin(admin.ModelAdmin):
 
 @admin.register(Movie)
 class MovieAdmin(admin.ModelAdmin):
-    list_display = ("id", "name", "category", "duration", "watch_count", "is_franchise")
-    list_filter = ("is_franchise", "category")
+    list_display = ("id", "name",  "duration", "watch_count", "is_franchise")
+    list_filter = ("is_franchise", )
     search_fields = ("name",)
 
 

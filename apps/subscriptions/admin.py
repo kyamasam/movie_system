@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import SubscriptionPackage, Subscription, Payment
+from .models import SubscriptionPackage, UserSubscription, Payment
 
 @admin.register(SubscriptionPackage)
 class SubscriptionPackageAdmin(admin.ModelAdmin):
@@ -7,7 +7,7 @@ class SubscriptionPackageAdmin(admin.ModelAdmin):
     search_fields = ("name",)
 
 
-@admin.register(Subscription)
+@admin.register(UserSubscription)
 class SubscriptionAdmin(admin.ModelAdmin):
     list_display = ("id", "user", "subscription_package", "start_date", "end_date", "is_active")
     list_filter = ("is_active", "start_date", "end_date")
