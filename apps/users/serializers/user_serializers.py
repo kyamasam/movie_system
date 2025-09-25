@@ -38,3 +38,17 @@ class UserCreateUpdateSerializer(serializers.ModelSerializer):
         user.set_password(password)
         user.save()
         return user
+    
+    def update(self,instance, validated_data):
+        password = validated_data.pop('password', None)
+        profile_obj = validated_data.pop('profile')
+        user=instance
+        user_profile, created = UserProfile.objects.get_or_create(user=user, 
+                                                                  defaults=profile_obj)
+        user.first_name = validated_data.get('first_name', user.first_name)
+        user.last_name = validated_data.get('first_name', user.first_name)
+        user.middle_name = validated_data.get('first_name', user.first_name)
+        user.phone_code = validated_data.get('first_name', user.first_name)
+        user.phone = validated_data.get('first_name', user.first_name)
+        user.save()
+        return user
