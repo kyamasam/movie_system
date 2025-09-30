@@ -1,11 +1,13 @@
 from rest_framework import viewsets, status
 from rest_framework.permissions import IsAuthenticated
 from apps.users.models import User
-from apps.users.serializers.user_serializers import UserCreateUpdateSerializer, UserListSerializer
+from apps.users.serializers.user_serializers import ForgetPasswordSerializer, PasswordChangeSerializer, UserCreateUpdateSerializer, UserListSerializer
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from django.db import transaction
 from apps.users.utils import get_tokens_for_user
+from rest_framework.decorators import action
+
 class UserViewSet(viewsets.ModelViewSet):
     # permission_classes = [IsAuthenticated]
     queryset = User.objects.all()
@@ -19,6 +21,10 @@ class UserViewSet(viewsets.ModelViewSet):
     def get_serializer_class(self):
         if self.action =="create" or self.action =="update" or self.action == "partial_update":
             return UserCreateUpdateSerializer
+        if self.action == "change_password":
+            return PasswordChangeSerializer
+        if self.action == "forget_password":
+            return ForgetPasswordSerializer
         return UserListSerializer
         
 
@@ -81,5 +87,25 @@ class UserViewSet(viewsets.ModelViewSet):
      
         
         return Response(response_serializer.data)
+    
+    @action(detail=False, methods=['post'], url_path="change-password", permission_classes=[IsAuthenticated])
+    def change_password(self, request):
+        user = request.user
+        user.set_password(request.data.get('password'))
+        user.save()
+        return Response({"success":True}, status=status.HTTP_200_OK)
+    
+    @action(detail=False, methods=['post'], url_path="change-password", permission_classes=[])
+    def forget_password(self, request):
+        # provide email, check if email exists
+        # generate otp
+        # send reset link
+        try:
+            user = User.objects.get(email=request.data.get('email'))
+        except User.DoesNotExist:
+            return Response({"success":True}, status=status.HTTP_200_OK)
+        user.set_password(request.data.get('password'))
+        user.save()
+        return Response({"success":True}, status=status.HTTP_200_OK)
         
     
